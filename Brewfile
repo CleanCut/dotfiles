@@ -17,5 +17,6 @@ brew "wget"
 # tshark and capinfos, for reading packet captures (capturing still needs sudo tcpdump).
 brew "wireshark"
 brew "xxhash"
+cask "blender"
 cask "iterm2"
 cask "menumeters"
