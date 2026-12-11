@@ -12,9 +12,24 @@ function warn() {
     echo "🟡 $1"
 }
 
+# Whether any step failed, so the script exits 1 at the end rather than 0.
+failed=false
+
 function error() {
     echo "🛑 $1"
+    failed=true
 }
+
+# --no-brew skips Homebrew (installing it, and `brew bundle`, which also upgrades every outdated
+# Brewfile formula), for a run that must leave Homebrew's formulas alone, such as coord's daytime
+# run on boxy and fire. coord checks for this option before passing it, so keep its spelling.
+no_brew=false
+for arg in "$@"; do
+    case "$arg" in
+        --no-brew) no_brew=true ;;
+        *) error "Unknown option: $arg"; exit 2 ;;
+    esac
+done
 
 # We want to run from the same directory this script is located in
 cd "$(dirname "${BASH_SOURCE[0]}")"
@@ -100,15 +115,17 @@ else
 fi
 
 msg "Installing Rust cli tools"
-cargo install -q ripgrep
-cargo install -q fd-find
-cargo install -q git-delta
+cargo install -q ripgrep || error "Failed to install ripgrep"
+cargo install -q fd-find || error "Failed to install fd-find"
+cargo install -q git-delta || error "Failed to install git-delta"
 
 msg "Resetting all vim plugins"
 git submodule --quiet deinit -f --all 2>/dev/null
 git submodule --quiet update --init --recursive || error "Failed to update vim plugins"
 
-if [[ $OS == "macos" ]]; then
+if [[ $OS == "macos" && $no_brew == true ]]; then
+    info "Skipping Homebrew (--no-brew)"
+elif [[ $OS == "macos" ]]; then
     if ! type brew &>/dev/null ; then
         msg "Homebrew is not installed, let's install it now!"
         if ! /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" ; then
@@ -150,4 +167,8 @@ if [[ -d "$HOME/.private" ]]; then
     info "Consider running ~/.private/install next."
 fi
 
+if [[ $failed == true ]]; then
+    warn "Finished with the failures above."
+    exit 1
+fi
 msg "Success!"
