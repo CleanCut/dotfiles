@@ -16,7 +16,9 @@ Nathan's shell, git, editor, and terminal setup, in the **public** repo [CleanCu
 
 Because these are symlinks, editing `~/.gitconfig` and editing `homefiles/.gitconfig` change the same file, and the change shows in this repo's `git status`. Prefer the repo path when editing, so the diff is obvious.
 
-`install` also installs Rust if it is missing, `cargo install`s the Rust CLI tools, runs `brew bundle` on `Brewfile` (macOS), resets every vim plugin submodule (`git submodule deinit -f --all`, then `update --init`), and suggests `~/.private/install`. Rerunning it is safe but slow, so do not run it to apply a small change: make the one link or install by hand, or ask Nathan.
+`install` also installs Rust if it is missing, `cargo install`s the Rust CLI tools, runs `brew bundle` on `Brewfile` (macOS), resets every vim plugin submodule (`git submodule deinit -f --all`, then `update --init`), and suggests `~/.private/install`. `--no-brew` skips Homebrew, and the script exits 1 after any failure it reports with `error`. Rerunning it is safe but slow, so do not run it to apply a small change: make the one link or install by hand, or ask Nathan.
+
+**A push here reaches boxy and fire within about an hour.** coord fast-forwards their clones after its hourly look and runs `install --no-brew` there after a pull that moved the repo, then the full `install` that night, with nobody watching. It judges both by the exit status, so a new step reports its failure with `error` and never prompts, and the `--no-brew)` case in `install` keeps its spelling, which coord checks for first. A local edit on boxy or fire that a pull would overwrite stops that host's updates until Nathan commits or drops it.
 
 ## Where a change goes
 
