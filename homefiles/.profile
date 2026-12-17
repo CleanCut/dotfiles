@@ -58,19 +58,25 @@ vim_badge() {
 [ -d ~/.ssh ] && [ ! -d ~/.ssh/sockets ] && mkdir ~/.ssh/sockets
 
 
+# Add our ssh keys so they can be forwarded when we SSH places
 if [ "$OS" = "macos" ] ; then
-    if ! cat /tmp/ssh_added 2> /dev/null > /dev/null ; then
-        ssh-add ~/.ssh/id_rsa 2> /tmp/key-adding-result
-        if [ "$(head -n 1 /tmp/key-adding-result)" = "No identity found in the keychain." ] ; then
-            echo "Your ssh identity isn't in the keychain yet.  To add it, run: ssh-add -K ~/.ssh/id_rsa"
-        else
-            touch /tmp/ssh_added
+    for filename in id_ed25519 id_rsa ; do
+        SENTINEL=/tmp/ssh_added_$filename
+        ERR_FILE=/tmp/key-adding-result-$filename
+        KEY_FILE=~/.ssh/$filename
+        if ! cat $SENTINEL 2> /dev/null > /dev/null ; then
+            ssh-add $KEY_FILE 2> $ERR_FILE
+            if [ "$(head -n 1 $ERR_FILE)" = "No identity found in the keychain." ] ; then
+                echo "Your ssh identity isn't in the keychain yet.  To add it, run: ssh-add -K $KEY_FILE"
+            else
+                touch $SENTINEL
+            fi
         fi
-    fi
+    done
 fi
 
 # Hostnames to color blue in the prompt
-BLUEHOSTS=('fire' 'ice' 'boxy' 'dark')
+BLUEHOSTS=('fire' 'boxy' 'dark')
 CLICOLOR=""
 GOPATH="$HOME/.go"
 INFOPATH=$INFOPATH:/opt/local/share/info
